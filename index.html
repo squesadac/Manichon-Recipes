@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Our weekly meals</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232456a6'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h8' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f5f7fa; --sheet:#ffffff; --ink:#20252e; --soft:#596273; --rule:#c5d4ec;
+  --blue:#2456a6; --blue-wash:#e6eefa; --green:#1f6b45; --green-wash:#e2f2e9; --on-blue:#fff;
+  --nav:64px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#14181f; --sheet:#1c222c; --ink:#e8ebf0; --soft:#a5afc0; --rule:#34435c;
+  --blue:#8fb6f2; --blue-wash:#24344f; --green:#86d3a9; --green-wash:#1d3a2c; --on-blue:#111a28;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto;padding:20px 16px}
+h1{font-size:1.7rem;line-height:1.2;margin:4px 0 16px;letter-spacing:-.01em;outline:none}
+h2{font-size:1.15rem;margin:28px 0 8px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1:focus-visible{outline:none}
+.soft{color:var(--soft)}
+
+/* navigation */
+.tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--sheet);border-top:1px solid var(--rule);
+  display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{flex:1;max-width:200px;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  text-decoration:none;color:var(--soft);font-size:.85rem;font-weight:600}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current]{color:var(--blue)}
+@media (min-width:760px){
+  body{padding-bottom:40px;padding-top:var(--nav)}
+  .tabs{bottom:auto;top:0;border-top:0;border-bottom:1px solid var(--rule);padding:0}
+  .tabs a{flex-direction:row;gap:8px;font-size:1rem}
+}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:3px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;min-width:48px;padding:0 14px;border-radius:12px;border:1px solid var(--rule);background:var(--sheet);cursor:pointer;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.days{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:0 0 16px}
+.days button{min-height:46px;padding:0;border-radius:12px;border:1px solid var(--rule);background:var(--sheet);cursor:pointer;font-weight:600;font-size:.88rem}
+.days button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.days .today:not([aria-pressed=true]){border:2px solid var(--blue)}
+
+/* sheets */
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.sheet>h2{margin:0;padding:14px 16px 10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:11px 16px;border-top:1px solid var(--rule);text-decoration:none;color:inherit}
+.sheet>.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}
+.row b{display:block;line-height:1.3}
+.row small{color:var(--soft);font-size:.88rem;display:block}
+.row::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
+a.row:hover{background:var(--blue-wash)}
+.note{border-top:1px solid var(--rule);padding:11px 16px;font-size:.95rem}
+.note strong{color:var(--blue)}
+.new{display:inline-block;background:var(--green-wash);color:var(--green);font-size:.78rem;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+details{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;margin-bottom:12px}
+summary{padding:14px 16px;font-weight:700;cursor:pointer;min-height:48px}
+details>div{padding:0 16px 14px}
+ul,ol{padding-left:1.4em;margin:0 0 12px}
+li{margin-bottom:7px}
+
+/* recipes */
+.search{width:100%;height:48px;border-radius:12px;border:1px solid var(--rule);background:var(--sheet);padding:0 14px;margin-bottom:12px;font-size:17px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;background:none;border:0;padding:0;color:var(--blue);cursor:pointer}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sheet);border:1px solid var(--rule);border-radius:14px;margin:0 0 8px;padding:10px 4px;text-align:center}
+.facts dt{font-size:.8rem;color:var(--soft)}
+.facts dd{margin:0;font-weight:700;font-size:1.02rem}
+.ing{list-style:none;padding:0;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.ing li{margin:0;padding:9px 16px;border-top:1px solid var(--rule)}
+.ing li:first-child{border-top:0}
+.steps li{margin-bottom:12px;padding-left:4px}
+.steps li::marker{font-weight:700;color:var(--blue)}
+.tip{background:var(--blue-wash);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+
+/* shopping */
+.bar{position:sticky;z-index:3;top:0;background:var(--paper);padding:8px 0 12px;margin-bottom:4px}
+@media (min-width:760px){.bar{top:var(--nav)}}
+.bar .line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+progress{appearance:none;width:100%;height:8px;border:0;border-radius:8px;overflow:hidden;background:var(--rule);display:block;margin-top:4px}
+progress::-webkit-progress-bar{background:var(--rule)}
+progress::-webkit-progress-value{background:var(--green)}
+progress::-moz-progress-bar{background:var(--green)}
+.link{background:none;border:0;color:var(--blue);font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+.item{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 16px;border-top:1px solid var(--rule);cursor:pointer}
+.item input{width:24px;height:24px;flex:none;accent-color:var(--green);margin:0}
+.item span{flex:1}
+.item em{font-style:normal;color:var(--soft);font-size:.92rem;display:block;line-height:1.3}
+.item:has(input:checked) span{text-decoration:line-through;color:var(--soft)}
+.hide .item:has(input:checked){display:none}
+@media print{.tabs,.bar .link,.chips,.days{display:none}body{padding:0;background:#fff}}
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Main">
+  <a href="#/week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Week</a>
+  <a href="#/recipes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7V4M15 7V4"/></svg>Recipes</a>
+  <a href="#/shopping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/></svg>Shopping</a>
+</nav>
+<main id="app"><noscript>This page needs JavaScript turned on.</noscript></main>
+
+<script>
+/* =====================================================================
+   EDIT YOUR MEALS HERE. Three blocks: RECIPES, WEEK, SHOPPING.
+   A meal in WEEK points to a recipe by its key, e.g. r:"tacos".
+   ===================================================================== */
+
+// group: "week" = this week's plan, "idea" = to rotate in, "basic" = prep basics
+// level: 1 (easy) to 5 (hard). hands = active minutes. total = minutes start to finish.
+const RECIPES = {
+  oats:{name:"Overnight oats",group:"week",level:1,hands:5,total:"Overnight",serves:"1 adult",
+    ing:["50 g rolled oats","1 tablespoon chia seeds","180 ml fortified soy milk","1 tablespoon pumpkin seeds","Fruit of the day (see below)"],
+    steps:["Mix the oats, chia and soy milk in a jar.","Close it and refrigerate overnight.","In the morning, stir and top with the fruit and pumpkin seeds."],
+    tip:"Mon and Thu: 1 banana and 1 tablespoon peanut butter. Tue and Fri: 150 g papaya and lime. Wed: 1 chopped apple and cinnamon."},
+  eggs:{name:"Scrambled eggs and toast",group:"week",level:1,hands:5,total:10,serves:"1 kid",
+    ing:["1–2 eggs","1 slice whole wheat bread","1 teaspoon oil","Fruit on the side"],
+    steps:["Beat the eggs with a pinch of salt.","Cook in the oil over medium-low heat, stirring, until fully set.","Serve with the toast and fruit."]},
+  scramble:{name:"Scrambled tofu on toast",group:"week",level:1,hands:10,total:15,serves:"2 adults",
+    ing:["250 g firm tofu","1 sweet pepper, diced","1 tomato, diced","50 g spinach","½ teaspoon turmeric","Oil, salt and pepper","4 slices whole wheat bread"],
+    steps:["Fry the sweet pepper in a little oil for 3 minutes.","Crumble in the tofu with the turmeric, salt and pepper. Cook 5 minutes.","Add the tomato and spinach and stir until wilted.","Serve on toast."]},
+  pinto:{name:"Gallo pinto",group:"week",level:1,hands:10,total:15,serves:"2 adults",
+    ing:["About 2 cups cooked rice (150 g dry)","1½ cups cooked black beans, with some broth","1 onion, diced","1 sweet pepper, diced","1 garlic clove","Cilantro","Oil and salt"],
+    steps:["Fry the onion, sweet pepper and garlic until soft.","Add the beans and a splash of their broth. Simmer 2 minutes.","Stir in the rice and cook until hot and mostly dry.","Finish with cilantro."],
+    tip:"Cook the rice with Saturday's lunch and refrigerate it."},
+  stew:{name:"Lentil stew with rice",group:"week",level:1,hands:15,total:45,serves:"3",
+    ing:["250 g dry lentils","1 onion","2 garlic cloves","2 carrots","1 chayote","500 g potatoes","1 tomato","1 teaspoon cumin","200 g dry rice"],
+    steps:["Fry the chopped onion and garlic, then add the cumin and tomato.","Add the rinsed lentils and diced vegetables. Cover with water by 3 cm.","Simmer 25–30 minutes until the lentils and potatoes are soft. Salt at the end.","Serve with the rice and a squeeze of lime."],
+    tip:"Made during Sunday prep for Monday's lunch."},
+  tacos:{name:"Tofu tacos",group:"week",level:2,hands:25,total:30,serves:"3, plus tofu for Tuesday",
+    ing:["500 g firm tofu","12 corn tortillas","1½ cups cooked black beans","2 avocados","Pico de gallo (see Basics)","¼ cabbage, shredded","1 teaspoon cumin","2 tablespoons soy sauce","Limes"],
+    steps:["Crumble the tofu and fry over high heat until golden, about 10 minutes. Add the cumin and soy sauce.","Set aside about 200 g of the tofu for Tuesday's lunch and refrigerate it.","Mash the beans in a pan with a little oil and broth.","Mash the avocado with lime and salt.","Warm the tortillas and fill with everything."],
+    kid:"Use chicken instead of tofu. Cook all 300 g until no pink remains, and refrigerate half for Tuesday."},
+  bowl:{name:"Casado bowl",group:"week",level:1,hands:15,total:30,serves:"3",
+    ing:["200 g dry rice","2 cups cooked black beans","About 200 g taco tofu from Monday","¼ cabbage, shredded","1 ripe plantain","Pickled onion (see Basics)","Lime"],
+    steps:["Cook the rice.","Slice the plantain and fry in a little oil until golden.","Dress the cabbage with lime and salt.","Build the bowls with the rice, warm beans and tofu, slaw, plantain and pickled onion."],
+    kid:"Use the chicken left over from Monday, reheated until steaming.",
+    tip:"It packs well. Keep the slaw separate until you eat."},
+  bolognese:{name:"Bolognese with soy mince and lentils",group:"week",level:2,hands:20,total:45,serves:"3, twice",
+    ing:["500 g whole wheat pasta","100 g dry soy mince","150 g dry lentils","1 jar Bertolli tomato sauce","2 tomatoes, chopped","1 onion","1 carrot, grated","3 garlic cloves","125 g spinach"],
+    steps:["Simmer the lentils in water for 20–25 minutes, then drain.","Soak the soy mince in hot water for 10 minutes and squeeze it dry.","Fry the onion, garlic and carrot, then brown the soy mince with them.","Add the tomatoes, sauce and lentils. Simmer 10 minutes.","Cook the pasta. Stir the spinach into the sauce at the end.","Refrigerate half for Wednesday's lunch."],
+    kid:"Cheese on top if he wants it."},
+  noodles:{name:"Peanut noodles with tofu",group:"week",level:2,hands:20,total:25,serves:"3, twice",
+    ing:["450 g noodles","400 g firm tofu, cubed","1 head of broccoli","2 carrots, in strips","1 sweet pepper","125 g spinach","120 g peanut butter","4 tablespoons soy sauce","1 tablespoon sesame oil","2 tablespoons vinegar","2 garlic cloves"],
+    steps:["Fry the tofu until golden and set aside.","Whisk the peanut butter, soy sauce, sesame oil, vinegar and grated garlic with about 150 ml hot water.","Cook the noodles and drain.","Stir-fry the broccoli, carrots and sweet pepper for 5 minutes.","Add the noodles, tofu, sauce and spinach. Toss until hot.","Refrigerate half for Thursday's lunch."]},
+  curry:{name:"Chickpea coconut curry",group:"week",isNew:1,level:2,hands:20,total:40,serves:"3, twice",
+    ing:["350 g dry chickpeas, soaked overnight","200 ml coconut milk (half a can)","200 ml unsweetened soy milk","2 tomatoes, chopped","1 onion","3 garlic cloves","1 small piece of ginger","1 sweet pepper","1–2 tablespoons curry powder","200 g spinach","400 g dry rice","Lime"],
+    steps:["Boil the soaked chickpeas in fresh water until soft.","Fry the onion, garlic, ginger and sweet pepper. Add the curry powder.","Add the tomatoes, coconut milk and chickpeas. Simmer 15 minutes.","Stir in the soy milk over low heat, then the spinach.","Take off the heat and add lime. Serve over rice.","Refrigerate half for Friday's lunch."],
+    tip:"The 40 minutes assumes cooked chickpeas. Boiling them adds about 1 to 1½ hours, or much less in a pressure cooker. Save the other half can of coconut milk in a closed container for Sunday."},
+  hotdogs:{name:"Soy hot dogs, slaw and corn",group:"week",level:1,hands:15,total:20,serves:"3",
+    ing:["6 vegan sausages","6 whole wheat buns","¼ cabbage, shredded","3 corn on the cob","Lime","Sauces"],
+    steps:["Boil the corn for 8–10 minutes.","Cook the sausages as the packet says.","Dress the cabbage with lime and salt.","Toast the buns and fill them with sausage and slaw."],
+    tip:"Sausages and sauces are salty, so keep this to once a week."},
+  sopa:{name:"Sopa negra",group:"week",isNew:1,level:1,hands:10,total:25,serves:"3",
+    ing:["5 cups cooked black beans, with broth","1 onion","1 sweet pepper","2 garlic cloves","1 teaspoon oregano","Cilantro and lime","A little cooked rice"],
+    steps:["Fry the onion, garlic, sweet pepper and oregano.","Add the beans with their broth. Blend half for a thicker soup.","Simmer 10 minutes.","Top with cilantro, lime and a little rice."],
+    kid:"Add a boiled egg.",
+    tip:"Cook 200 g of dry rice: some for the soup, the rest for Sunday's gallo pinto."},
+  friedrice:{name:"Fried rice with tofu and edamame",group:"week",isNew:1,level:2,hands:20,total:25,serves:"3",
+    ing:["Friday's cold rice (250 g dry)","200 g firm tofu, diced","200 g shelled edamame","2 carrots, diced","1 sweet pepper","1 onion","2 garlic cloves","2 tablespoons soy sauce","1 teaspoon sesame oil"],
+    steps:["Brown the tofu.","Add the onion, garlic, carrots and sweet pepper. Fry on high heat.","Add the edamame and cold rice.","Season with soy sauce and sesame oil. Heat until steaming hot."]},
+  casado:{name:"Casado with picadillo",group:"week",level:3,hands:35,total:50,serves:"3",
+    ing:["Chayote and soy mince picadillo (see its recipe)","200 g dry rice","2 cups cooked black beans","2 ripe plantains","¼ cabbage and 2 tomatoes for salad","Pickled onion","Lime"],
+    steps:["Start the rice, then make the picadillo.","Slice and fry the plantains in a little oil.","Shred the cabbage, slice the tomatoes and dress with lime and salt.","Warm the beans and plate everything."],
+    kid:"Add the 150 g fish fillet. Pan-fry until it's opaque and flakes easily."},
+  picadillo:{name:"Chayote and soy mince picadillo",group:"week",isNew:1,level:2,hands:20,total:35,serves:"3",
+    ing:["75 g dry soy mince","3 chayotes, diced","1 onion","2 garlic cloves","1 teaspoon cumin","Cilantro"],
+    steps:["Soak the soy mince in hot water for 10 minutes, then squeeze it dry.","Brown it with the onion, garlic and cumin.","Add the chayotes and a splash of water. Cover until tender.","Finish with cilantro."]},
+  coconut:{name:"Coconut tofu with broccoli",group:"week",level:2,hands:20,total:35,serves:"3",
+    ing:["400 g firm tofu, cubed","200 ml coconut milk (the other half can)","200 ml unsweetened soy milk","1 head of broccoli","3 garlic cloves","2 tablespoons soy sauce","1 teaspoon sesame oil","1 tablespoon maple syrup","1 lime","200 g dry rice"],
+    steps:["Cook the rice. Fry the tofu until golden and set aside.","Fry the garlic briefly. Add the coconut milk, soy sauce, sesame oil and maple syrup.","Add the broccoli and simmer 5 minutes.","Return the tofu and stir in the soy milk over low heat.","Take off the heat and add the lime, so it doesn't curdle."]},
+
+  beans:{name:"Pot of black beans",group:"basic",level:1,hands:10,total:120,serves:"About 12 cups",
+    ing:["900 g dry black beans, soaked overnight","1 onion, halved","4 garlic cloves","Salt"],
+    steps:["Drain the beans and cover with plenty of fresh water. Add the onion and garlic.","Bring to a full boil, then simmer until soft, about 1 to 2 hours. A pressure cooker is much faster.","Salt at the end.","Refrigerate about 4 cups for Monday and Tuesday.","Freeze the rest, about 8 cups, with the broth for the weekend."]},
+  hummus:{name:"Hummus",group:"basic",level:1,hands:10,total:15,serves:"The week's snacks",
+    ing:["150 g dry chickpeas, soaked and boiled","1 tablespoon peanut butter","1–2 limes","1 garlic clove","2 tablespoons oil","Salt"],
+    steps:["Blend everything with a splash of cold water until smooth.","Refrigerate for 4 days or so. Freeze any you won't finish."],
+    tip:"Serve with carrot sticks. Time assumes the chickpeas are cooked."},
+  pickled:{name:"Cebolla encurtida",group:"basic",level:1,hands:10,total:40,serves:"The week",
+    ing:["2 red onions","Vinegar, enough to cover","1 lime","½ teaspoon salt"],
+    steps:["Slice the onions very thin and put them in a clean jar.","Add the lime, salt and vinegar to cover.","Wait 30 minutes, then keep refrigerated."]},
+  pico:{name:"Pico de gallo",group:"basic",level:1,hands:10,total:10,serves:"3",
+    ing:["4 tomatoes","1 onion","½ bunch cilantro","1–2 limes","Salt"],
+    steps:["Dice the tomatoes and onion small.","Mix with the chopped cilantro, lime and salt."]},
+
+  tuna:{name:"Chickpea “tuna” sandwiches",group:"idea",isNew:1,level:1,hands:10,total:10,serves:"3",
+    ing:["2 cups cooked chickpeas","1 avocado","½ onion, diced small","1 lime","6 slices whole wheat bread","Tomato or cabbage"],
+    steps:["Mash the chickpeas roughly with the avocado.","Mix in the onion, lime, salt and pepper.","Fill the sandwiches and add the vegetables."],tip:"Swap for any lunch."},
+  tostadas:{name:"Crispy bean and cabbage tostadas",group:"idea",isNew:1,level:1,hands:15,total:20,serves:"3",
+    ing:["9 corn tortillas","2 cups cooked black beans","¼ cabbage, shredded","1 avocado","Pico de gallo","Lime"],
+    steps:["Brush the tortillas with oil and bake at 200 °C until crisp, about 10 minutes.","Mash and warm the beans.","Top with beans, cabbage, avocado, pico and lime."],tip:"Swap for tofu tacos."},
+  chayotesoup:{name:"Chayote and coconut soup",group:"idea",isNew:1,level:1,hands:10,total:30,serves:"3",
+    ing:["4 chayotes, diced","200 ml coconut milk","1 onion","2 garlic cloves","1 piece of ginger","Lime and cilantro"],
+    steps:["Fry the onion, garlic and ginger.","Add the chayotes and water to cover. Simmer until soft, about 15 minutes.","Blend with the coconut milk.","Finish with lime and cilantro."],tip:"It's low in protein, so add tofu cubes or have edamame on the side. Swap for sopa negra."},
+  chili:{name:"Soy mince chili",group:"idea",isNew:1,level:2,hands:15,total:40,serves:"3, with leftovers",
+    ing:["100 g dry soy mince","3 cups cooked black beans","4 tomatoes, chopped","1 onion","1 sweet pepper","3 garlic cloves","2 teaspoons cumin","200 g dry rice"],
+    steps:["Soak the soy mince in hot water for 10 minutes and squeeze it dry.","Fry the onion, sweet pepper and garlic. Add the cumin and soy mince.","Add the tomatoes and beans. Simmer 20 minutes.","Serve over rice."],tip:"Swap for bolognese."},
+  sloppy:{name:"Lentil sloppy joes",group:"idea",isNew:1,level:2,hands:15,total:40,serves:"3",
+    ing:["200 g dry lentils","1 cup tomato sauce","1 sweet pepper","1 onion","1 tablespoon soy sauce","1 teaspoon maple syrup","6 whole wheat buns","Slaw"],
+    steps:["Simmer the lentils for 20–25 minutes and drain.","Fry the onion and sweet pepper.","Add the lentils, tomato sauce, soy sauce and maple syrup. Cook until thick.","Spoon into toasted buns with slaw."],tip:"Swap for soy hot dogs."},
+  peanutstew:{name:"Peanut and vegetable stew",group:"idea",isNew:1,level:2,hands:20,total:40,serves:"3",
+    ing:["2 cups cooked chickpeas","80 g peanut butter","3 tomatoes, chopped","2 carrots","1 onion","1 piece of ginger","125 g spinach","200 g dry rice"],
+    steps:["Fry the onion and ginger.","Add the tomatoes, sliced carrots and 500 ml water. Simmer 15 minutes.","Loosen the peanut butter with some hot broth and stir it in with the chickpeas.","Simmer 10 minutes, add the spinach and serve over rice."],tip:"Swap for peanut noodles."},
+  tofutomato:{name:"Tofu in tomato and pepper sauce",group:"idea",isNew:1,level:2,hands:20,total:45,serves:"3",
+    ing:["400 g firm tofu","4 tomatoes","2 sweet peppers","1 onion","3 garlic cloves","500 g potatoes","Oregano and cilantro"],
+    steps:["Fry thick slices of tofu until golden.","Fry the onion, garlic and sweet peppers. Add the tomatoes and oregano.","Add the diced potatoes and a cup of water. Cover until tender, about 20 minutes.","Return the tofu for 5 minutes and finish with cilantro."],tip:"Swap for coconut tofu."},
+  burgers:{name:"Black bean burgers",group:"idea",isNew:1,level:3,hands:25,total:45,serves:"3 (6 patties)",
+    ing:["3 cups cooked black beans, well drained","100 g rolled oats","1 onion, diced and fried","2 garlic cloves","1 teaspoon cumin","6 whole wheat buns","Cabbage and tomato"],
+    steps:["Mash the beans, leaving some pieces.","Mix in the oats, onion, garlic, cumin and salt. Rest 10 minutes.","Shape 6 patties. Add more oats if the mix is wet.","Bake at 200 °C for 20 minutes, turning once, or pan-fry until crisp.","Serve in buns with the vegetables."],tip:"The patties freeze well. Swap for soy hot dogs."},
+  patties:{name:"Baked chickpea patties in a bowl",group:"idea",isNew:1,level:3,hands:25,total:50,serves:"3",
+    ing:["300 g dry chickpeas, soaked overnight but not boiled","1 onion","3 garlic cloves","1 bunch cilantro","2 teaspoons cumin","Cabbage, tomato and carrot","Hummus and lime"],
+    steps:["Drain the chickpeas well. Pulse with the onion, garlic, cilantro, cumin and salt until it holds together.","Shape small patties and brush with oil.","Bake at 200 °C for 25–30 minutes, turning once, until crisp and cooked through.","Serve over the vegetables with hummus and lime."],tip:"Swap for casado."},
+  peppers:{name:"Stuffed sweet peppers",group:"idea",isNew:1,level:3,hands:25,total:65,serves:"3",
+    ing:["6 sweet peppers","150 g dry lentils","150 g dry rice","1 cup tomato sauce","1 onion","2 garlic cloves","Oregano"],
+    steps:["Cook the lentils and rice separately.","Fry the onion and garlic. Mix with the lentils, rice, oregano and half the sauce.","Cut the tops off the peppers, remove the seeds and fill them.","Pour over the remaining sauce, cover and bake at 190 °C for 35 minutes."],tip:"Swap for bolognese."}
+};
+
+// Each meal: r = recipe key. label is optional and replaces the recipe name.
+const WEEK = [
+  {day:"Monday",b:{r:"oats",label:"Oats: banana and peanut butter"},l:{r:"stew"},d:{r:"tacos"},
+    kid:"Chicken in the tacos.",todo:"Tonight: make Tuesday's oats. Save taco tofu for lunch."},
+  {day:"Tuesday",b:{r:"oats",label:"Oats: papaya and lime"},l:{r:"bowl"},d:{r:"bolognese"},
+    kid:"Chicken in the casado bowl.",todo:"Tonight: make Wednesday's oats. Refrigerate half the bolognese."},
+  {day:"Wednesday",b:{r:"oats",label:"Oats: apple and cinnamon"},l:{r:"bolognese",label:"Leftover bolognese"},d:{r:"noodles"},
+    todo:"Tonight: soak 350 g of chickpeas and make Thursday's oats. Refrigerate half the noodles."},
+  {day:"Thursday",b:{r:"oats",label:"Oats: banana and peanut butter"},l:{r:"noodles",label:"Leftover peanut noodles"},d:{r:"curry"},
+    todo:"Boil the chickpeas before dinner. Tonight: make Friday's oats and refrigerate half the curry."},
+  {day:"Friday",b:{r:"oats",label:"Oats: papaya and lime"},l:{r:"curry",label:"Leftover curry"},d:{r:"hotdogs"},
+    todo:"Tonight: move the frozen beans to the fridge. Cook 250 g of rice for Saturday's fried rice and refrigerate it within an hour or so."},
+  {day:"Saturday",b:{r:"scramble"},l:{r:"sopa"},d:{r:"friedrice"},
+    kid:"A boiled egg in the sopa negra.",todo:"Tonight: move the fish to the fridge. For next week, soak 900 g of black beans and 150 g of chickpeas."},
+  {day:"Sunday",b:{r:"pinto"},l:{r:"casado"},d:{r:"coconut"},
+    kid:"A fish fillet with the casado.",todo:"Do the Sunday prep below."}
+];
+
+const PREP = [
+  ["beans","Boil the soaked black beans. Refrigerate 4 cups and freeze the rest with the broth."],
+  ["hummus","Boil 150 g of soaked chickpeas and blend the hummus."],
+  ["stew","Make the lentil stew for Monday's lunch."],
+  ["pickled","Slice and pickle the red onions."],
+  ["oats","Make Monday's oats."]
+];
+
+const NOTES = [
+  "<strong>Vitamin B12:</strong> a vegan diet needs a supplement or reliably fortified foods. A nutritionist or doctor can set the dose.",
+  "<strong>Calcium:</strong> adults have a 250 ml glass of fortified soy milk every day. Shake the carton first.",
+  "<strong>Plate guide:</strong> half vegetables; a quarter rice, pasta or tortillas; a quarter beans, lentils, tofu or soy.",
+  "<strong>Iron:</strong> add lime, tomato or sweet pepper to beans and lentils. Have coffee between meals.",
+  "<strong>Salt and saturated fat:</strong> hot dogs once a week, and half a can of coconut milk per recipe.",
+  "<strong>Kids:</strong> let them eat to appetite.",
+  "This is a general plan. It doesn't account for anyone's weight, activity, allergies or lab results."
+];
+
+// [name, amount, optional note]
+const SHOPPING = {
+  "Vegetables and herbs":[["Tomatoes","1.5 kg"],["Yellow onions","9","about 1.3 kg"],["Red onions","2"],["Garlic","2 heads"],["Ginger","1 small piece"],["Carrots","1 kg"],["Cabbage","1 head"],["Sweet peppers","6"],["Broccoli","2 heads"],["Spinach","500 g"],["Chayotes","4"],["Potatoes","500 g"],["Corn on the cob","3"],["Cilantro","2 bunches"]],
+  "Fruit":[["Bananas","7"],["Papaya","1 medium"],["Apples","5"],["Limes","10"],["Avocados","2"],["Ripe plantains","3"]],
+  "Beans, grains and dry goods":[["Dry black beans","900 g"],["Dry lentils","400 g"],["Dry chickpeas","500 g"],["Soy mince (carne de soya)","200 g","dry"],["Rice","1.8 kg","brown, or half and half"],["Pasta","500 g","whole wheat if possible"],["Noodles","450 g"],["Rolled oats","500 g"],["Chia seeds","120 g"],["Pumpkin seeds","150 g"],["Popcorn kernels","200 g"],["Corn tortillas","12"],["Whole wheat hot dog buns","6"],["Whole wheat bread","1 loaf","or homemade sourdough"]],
+  "Chilled, frozen and jars":[["Firm tofu","1.8 kg","look for calcium sulfate in the ingredients"],["Vegan sausages","6"],["Fortified soy milk","6 L","unsweetened, with added calcium"],["Frozen edamame","450 g"],["Coconut milk","1 can, 400 ml","half Thursday, half Sunday"],["Bertolli tomato sauce","1 jar","check it has no milk or cheese"],["Peanut butter","1 jar, 400 g","no added sugar"]],
+  "For the kid":[["Eggs","15"],["Chicken","300 g"],["Fish fillet","150 g","keep frozen until Saturday night"],["Cheese","1 small piece","optional"]],
+  "Pantry check":[["Soy sauce",""],["Sesame oil",""],["Cooking oil",""],["Vinegar",""],["Maple syrup",""],["Curry powder, cumin, oregano, cinnamon, turmeric",""],["Iodised salt and pepper",""],["Hot dog sauces",""]]
+};
+
+/* ===================== The app. No need to edit below. ===================== */
+const app = document.getElementById("app");
+const todayIx = (new Date().getDay() + 6) % 7;            // Monday = 0
+const state = {day: todayIx, filter: "all", q: "", hide: false};
+const KEY = "weekly-meals-ticked";
+let ticked = new Set();
+try { ticked = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...ticked])); } catch (e) {} };
+const mins = t => typeof t === "number" ? t + " min" : t;
+const badge = r => r.isNew ? '<span class="new">New</span>' : "";
+
+function meal(kind, m){
+  const r = RECIPES[m.r], left = m.label && m.label.startsWith("Leftover");
+  return `<a class="row" href="#/recipe/${m.r}"><span class="t"><small>${kind}</small><b>${m.label || r.name}${left ? "" : badge(r)}</b>
+    <small>${left ? "Reheat until steaming" : mins(r.total) + " · level " + r.level}</small></span></a>`;
+}
+function dayCard(d, i){
+  return `<section class="sheet"><h2>${d.day}${i === todayIx ? ' <span class="soft">· today</span>' : ""}</h2>
+    ${meal("Breakfast", d.b)}${meal("Lunch", d.l)}${meal("Dinner", d.d)}
+    <div class="note"><strong>Kid:</strong> ${d.kid ? d.kid + " " : ""}<a href="#/recipe/eggs">Scrambled eggs</a> for breakfast.</div>
+    <div class="note"><strong>To do:</strong> ${d.todo}</div></section>`;
+}
+function week(){
+  const names = WEEK.map((d, i) => `<button data-day="${i}" class="${i === todayIx ? "today" : ""}" aria-label="${d.day}" aria-pressed="${state.day === i}">${d.day.slice(0,3)}</button>`).join("");
+  app.innerHTML = `<h1 tabindex="-1">This week's meals</h1>
+    <div class="days" role="group" aria-label="Choose a day">${names}<button data-day="all" aria-label="Whole week" aria-pressed="${state.day === "all"}">All</button></div>
+    ${state.day === "all" ? WEEK.map(dayCard).join("") : dayCard(WEEK[state.day], state.day)}
+    <details ${state.day === 6 ? "open" : ""}><summary>Sunday prep (about 2½ hours, 1 hour hands-on)</summary><div>
+      <p>Soak the beans and chickpeas on Saturday night.</p>
+      <ol>${PREP.map(([r, t]) => `<li>${t} <a href="#/recipe/${r}">Recipe</a></li>`).join("")}</ol></div></details>
+    <details><summary>Snacks</summary><div><ul><li><a href="#/recipe/hummus">Hummus</a> with carrot sticks</li><li>Apple with peanut butter</li><li>Edamame</li><li>Popcorn</li><li>Fruit</li></ul></div></details>
+    <details><summary>Nutrition notes</summary><div><ul>${NOTES.map(n => `<li>${n}</li>`).join("")}</ul></div></details>`;
+}
+const FILTERS = {all:["All", () => 1], week:["This week", r => r.group === "week"], fresh:["New", r => r.isNew],
+  quick:["30 min or less", r => r.total <= 30], idea:["Ideas to try", r => r.group === "idea"], basic:["Basics", r => r.group === "basic"]};
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function recipeRows(){
+  const q = plain(state.q.trim());
+  const hits = Object.entries(RECIPES).filter(([, r]) => FILTERS[state.filter][1](r) && (!q || plain(r.name + " " + r.ing.join(" ")).includes(q)));
+  return hits.length ? `<div class="sheet">${hits.map(([k, r]) => `<a class="row" href="#/recipe/${k}"><span class="t"><b>${r.name}${badge(r)}</b><small>${mins(r.total)} · level ${r.level}</small></span></a>`).join("")}</div>`
+    : "<p>No recipes match. Try another ingredient or choose All.</p>";
+}
+function recipes(){
+  app.innerHTML = `<h1 tabindex="-1">Recipes</h1>
+    <input class="search" type="search" placeholder="Search by name or ingredient" aria-label="Search recipes">
+    <div class="chips" role="group" aria-label="Filter recipes">${Object.entries(FILTERS).map(([k, f]) => `<button data-filter="${k}" aria-pressed="${state.filter === k}">${f[0]}</button>`).join("")}</div>
+    <div id="list" aria-live="polite">${recipeRows()}</div>`;
+  app.querySelector(".search").value = state.q;
+}
+function recipe(k){
+  const r = RECIPES[k];
+  if (!r) return go("#/recipes", true);
+  app.innerHTML = `<button class="back" data-back>‹ Back to ${from.hash === "#/week" ? "week" : "recipes"}</button><h1 tabindex="-1">${r.name}${badge(r)}</h1>
+    <dl class="facts"><div><dt>Level</dt><dd>${r.level} of 5</dd></div><div><dt>Hands-on</dt><dd>${r.hands} min</dd></div><div><dt>Total</dt><dd>${mins(r.total)}</dd></div><div><dt>Serves</dt><dd>${r.serves}</dd></div></dl>
+    <h2>Ingredients</h2><ul class="ing">${r.ing.map(i => `<li>${i}</li>`).join("")}</ul>
+    <h2>Steps</h2><ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+    ${r.kid ? `<p class="tip"><strong>For the kid:</strong> ${r.kid}</p>` : ""}${r.tip ? `<p class="tip"><strong>Tip:</strong> ${r.tip}</p>` : ""}`;
+}
+const allItems = Object.values(SHOPPING).flat().map(i => i[0]);
+function count(){
+  const n = allItems.filter(i => ticked.has(i)).length;
+  document.getElementById("count").textContent = n === allItems.length ? "All done" : `${n} of ${allItems.length} ticked`;
+  document.getElementById("prog").value = n;
+}
+function shopping(){
+  app.innerHTML = `<h1 tabindex="-1">Shopping list</h1>
+    <div class="bar"><div class="line"><strong id="count" aria-live="polite"></strong><span><button class="link" data-hide aria-pressed="${state.hide}">${state.hide ? "Show ticked" : "Hide ticked"}</button> <button class="link" data-clear>Clear ticks</button></span></div>
+    <progress id="prog" max="${allItems.length}" value="0" aria-label="Items ticked"></progress></div>
+    <div id="shop" class="${state.hide ? "hide" : ""}">${Object.entries(SHOPPING).map(([g, items]) => `<section class="sheet"><h2>${g}</h2>${items.map(([n, a, note]) =>
+      `<label class="item"><input type="checkbox" data-item="${n}" ${ticked.has(n) ? "checked" : ""}><span>${n}${a ? ` <b>${a}</b>` : ""}${note ? `<em>${note}</em>` : ""}</span></label>`).join("")}</section>`).join("")}</div>
+    <p class="soft">Ticks are saved on this device only.</p>`;
+  count();
+}
+// The app keeps track of the current page itself, so Back works even where browser history doesn't.
+let here = location.hash, from = {hash: "#/recipes", y: 0};
+function route(y){
+  const [, page = "week", key] = here.split("/");
+  ({week, recipes, shopping, recipe: () => recipe(key)}[page] || week)();
+  const tab = page === "recipe" ? from.hash.slice(2) : ({recipes:1, shopping:1}[page] ? page : "week");
+  document.querySelectorAll(".tabs a").forEach(a => a.getAttribute("href") === "#/" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (y !== undefined) { const h = app.querySelector("h1"); if (h) h.focus({preventScroll: true}); scrollTo(0, y); }
+}
+function go(hash, replace, y = 0){
+  if (hash.startsWith("#/recipe/") && !here.startsWith("#/recipe/")) from = {hash: here.startsWith("#/recipes") ? "#/recipes" : "#/week", y: scrollY};
+  here = hash;
+  try { history[replace ? "replaceState" : "pushState"](null, "", hash); } catch (e) {}
+  route(y);
+}
+addEventListener("popstate", () => {
+  const wasRecipe = here.startsWith("#/recipe/");
+  here = location.hash;
+  route(wasRecipe && (here || "#/week") === from.hash ? from.y : 0);
+});
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#/"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); go(a.getAttribute("href"));
+});
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.day) { state.day = d.day === "all" ? "all" : +d.day; week(); app.querySelector(`[data-day="${d.day}"]`).focus(); }
+  if (d.filter) { state.filter = d.filter; app.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", x === b)); document.getElementById("list").innerHTML = recipeRows(); }
+  if ("back" in d) go(from.hash, true, from.y);
+  if ("hide" in d) { state.hide = !state.hide; b.textContent = state.hide ? "Show ticked" : "Hide ticked"; b.setAttribute("aria-pressed", state.hide); document.getElementById("shop").classList.toggle("hide", state.hide); }
+  if ("clear" in d && ticked.size && confirm("Clear all ticks and start a new list?")) { ticked.clear(); save(); shopping(); }
+});
+app.addEventListener("input", e => { if (e.target.matches(".search")) { state.q = e.target.value; document.getElementById("list").innerHTML = recipeRows(); } });
+app.addEventListener("change", e => {
+  const n = e.target.dataset.item; if (!n) return;
+  e.target.checked ? ticked.add(n) : ticked.delete(n); save(); count();
+});
+route();
+</script>
+</body>
+</html>
